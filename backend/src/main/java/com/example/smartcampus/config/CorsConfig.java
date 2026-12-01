@@ -16,7 +16,8 @@ public class CorsConfig {
                 registry.addMapping("/api/**")
                         .allowedOrigins(
                                 "http://localhost:5173",   // React dev server (Vite default)
-                                "http://localhost:3000"    // React dev server (CRA default, just in case)
+                                "http://localhost:3000" ,   // React dev server (CRA default, just in case)
+                                 "https://smart-campus-digital-twin-seven.vercel.app"
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*");
