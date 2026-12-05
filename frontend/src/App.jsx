@@ -1,3 +1,4 @@
+import { useCampus } from './hooks/useCampus';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './Layout';
 import Dashboard from './pages/Dashboard';
@@ -16,11 +17,23 @@ function Soon({ name }) {
   );
 }
 
+function HomeTest() {
+  const { sensors, readings, predictions, loading, error } = useCampus();
+  return (
+    <div className="wrap" style={{ paddingBlock: 32 }}>
+      <h1>Home</h1>
+      <p className="muted">
+        {loading ? 'Loading...' : error ? error : `${sensors.length} sensors, ${readings.length} readings, ${predictions.length} predictions`}
+      </p>
+    </div>
+  );
+}
+
 function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Soon name="Home" />} />
+        <Route path="/" element={<HomeTest />} />
         <Route path="/dashboard" element={<Soon name="Dashboard" />} />
         <Route path="/buildings" element={<Dashboard />} />
         <Route path="/buildings/:id" element={<BuildingDetail />} />
