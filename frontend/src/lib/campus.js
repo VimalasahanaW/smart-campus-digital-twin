@@ -53,3 +53,24 @@ export function latestForecasts(predictions) {
   }
   return m;
 }
+
+export function buildRooms(sensors, latest) {
+  const rooms = {};
+  for (const s of sensors || []) {
+    const r = latest.get(s.id);
+    const value = r ? r.value : null;
+    (rooms[s.location] ||= []).push({
+      id: s.id,
+      type: s.sensorType,
+      value,
+      critical: isCritical(s.sensorType, value),
+    });
+  }
+  return Object.entries(rooms)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, readings]) => ({
+      name,
+      readings: readings.sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type)),
+      critical: readings.some((x) => x.critical),
+    }));
+}

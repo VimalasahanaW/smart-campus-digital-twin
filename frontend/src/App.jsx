@@ -1,4 +1,3 @@
-import { useCampus } from './hooks/useCampus';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './Layout';
 import Dashboard from './pages/Dashboard';
@@ -8,6 +7,9 @@ import AlertsPanel from './pages/AlertsPanel';
 import PredictionsPanel from './pages/PredictionsPanel';
 import DigitalTwin from './pages/DigitalTwin';
 import NowStrip from './components/NowStrip';
+import PlanView from './components/PlanView';
+import { useCampus } from './hooks/useCampus';
+import { buildRooms, latestReadings, ts } from './lib/campus';
 
 function Soon({ name }) {
   return (
@@ -20,12 +22,23 @@ function Soon({ name }) {
 
 function HomeTest() {
   const { sensors, readings, predictions, loading, error } = useCampus();
+  const latest = latestReadings(readings);
+  const rooms = buildRooms(sensors, latest);
+  const updated = [...latest.values()].reduce((m, r) => Math.max(m, ts(r.timestamp)), 0) || null;
+
   return (
     <div className="wrap" style={{ paddingBlock: 32 }}>
       <h1>Home</h1>
-      <p className="muted">
-        {loading ? <p className="muted">Loading...</p> : error ? <p className="bad">{error}</p> : <NowStrip sensors={sensors} readings={readings} predictions={predictions} />}
-      </p>
+      {loading && <p className="muted">Loading...</p>}
+      {error && <p className="bad">{error}</p>}
+      {!loading && !error && (
+        <>
+          <PlanView rooms={rooms} updated={updated} />
+          <div style={{ marginTop: 32 }}>
+            <NowStrip sensors={sensors} readings={readings} predictions={predictions} />
+          </div>
+        </>
+      )}
     </div>
   );
 }
