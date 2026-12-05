@@ -8,6 +8,7 @@ import PredictionsPanel from './pages/PredictionsPanel';
 import DigitalTwin from './pages/DigitalTwin';
 import NowStrip from './components/NowStrip';
 import PlanView from './components/PlanView';
+import SeriesChart from './components/SeriesChart';
 import { useCampus } from './hooks/useCampus';
 import { buildRooms, latestReadings, ts } from './lib/campus';
 
@@ -43,12 +44,26 @@ function HomeTest() {
   );
 }
 
+function DashboardTest() {
+  const { sensors, readings, predictions, loading } = useCampus();
+  if (loading) return <div className="wrap" style={{ paddingBlock: 32 }}><p className="muted">Loading...</p></div>;
+  const sensor = sensors.find((s) => s.sensorType === 'TEMPERATURE');
+  const rs = readings.filter((r) => r.sensor?.id === sensor?.id);
+  const ps = predictions.filter((p) => p.sensor?.id === sensor?.id);
+  return (
+    <div className="wrap" style={{ paddingBlock: 32 }}>
+      <h1>Dashboard</h1>
+      <SeriesChart type="TEMPERATURE" readings={rs} forecasts={ps} />
+    </div>
+  );
+}
+
 function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomeTest />} />
-        <Route path="/dashboard" element={<Soon name="Dashboard" />} />
+        <Route path="/dashboard" element={<DashboardTest />} />
         <Route path="/buildings" element={<Dashboard />} />
         <Route path="/buildings/:id" element={<BuildingDetail />} />
         <Route path="/sensors/:id" element={<SensorDetail />} />
