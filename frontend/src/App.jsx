@@ -7,6 +7,7 @@ import SensorDetail from './pages/SensorDetail';
 import AlertsPanel from './pages/AlertsPanel';
 import PredictionsPanel from './pages/PredictionsPanel';
 import DigitalTwin from './pages/DigitalTwin';
+import NowStrip from './components/NowStrip';
 
 function Soon({ name }) {
   return (
@@ -23,7 +24,7 @@ function HomeTest() {
     <div className="wrap" style={{ paddingBlock: 32 }}>
       <h1>Home</h1>
       <p className="muted">
-        {loading ? 'Loading...' : error ? error : `${sensors.length} sensors, ${readings.length} readings, ${predictions.length} predictions`}
+        {loading ? <p className="muted">Loading...</p> : error ? <p className="bad">{error}</p> : <NowStrip sensors={sensors} readings={readings} predictions={predictions} />}
       </p>
     </div>
   );

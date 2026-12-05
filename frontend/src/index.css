@@ -43,3 +43,19 @@ a:hover { color: var(--ink); }
 .nav a.active { color: var(--ink); border-bottom-color: var(--teal); font-weight: 600; }
 main { min-height: 70vh; }
 .footer { border-top: 1px solid var(--ink); padding: 24px 0 40px; color: var(--muted); font-size: 0.9rem; }
+
+.bad { color: var(--red); }
+.now { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.now-cell { padding: 20px 24px; border-left: 1px solid var(--line); }
+.now-cell:first-child { border-left: 0; padding-left: 0; }
+.now-label { font-weight: 600; }
+.now-label a { color: var(--ink); }
+.now-value { font-stretch: 125%; font-weight: 800; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.now-value small { font-size: 1rem; font-weight: 500; margin-left: 6px; color: var(--muted); letter-spacing: 0; }
+.now-value.bad small { color: var(--red); }
+.now-sub { font-size: 0.88rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .now { grid-template-columns: 1fr; }
+  .now-cell { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .now-cell:first-child { border-top: 0; }
+}
