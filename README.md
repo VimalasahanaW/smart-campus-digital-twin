@@ -8,11 +8,12 @@ A live virtual copy of a college building. It tracks temperature, occupancy and 
 > The backend runs on free hosting and sleeps when idle. The first visit can take up to 90 seconds to load.
 
 Student project, Saveetha Engineering College.
-Team: [
-Vimala Sahana W - Backend and Deployment
-Preethika - Frontend
-Varsha - forecasting models and sensor simulator
-]
+
+**Team**
+
+- Vimala Sahana W: backend and deployment
+- Preethika: frontend
+- Varsha: forecasting models and sensor simulator
 
 ## What it does
 
