@@ -10,7 +10,7 @@ A live virtual copy of a college building. It tracks temperature, occupancy and 
 Student project, Saveetha Engineering College.
 Team: [Vimala Sahana W - Backend and Deployment
 Preethika - Frontend
-Varsha - forecasting models and sensor simulator
+Varsha - Forecasting models and sensor simulator
 ]
 
 ## What it does
