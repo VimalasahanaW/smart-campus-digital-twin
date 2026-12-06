@@ -1,46 +1,55 @@
 import { useParams, Link } from 'react-router-dom';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { usePolling } from '../hooks/usePolling';
-import { getSensorReadings } from '../api/readings';
+import { useCampus } from '../hooks/useCampus';
+import SeriesChart from '../components/SeriesChart';
+import { META, withUnit, latestForecasts, ts, clock } from '../lib/campus';
 
 function SensorDetail() {
   const { id } = useParams();
-  const { data, loading, error } = usePolling(getSensorReadings, 8000, [id]);
+  const { sensors, readings, predictions, loading, error } = useCampus();
 
-  if (loading) return <p style={{ padding: 20 }}>Loading readings...</p>;
-  if (error) return <p style={{ padding: 20, color: 'red' }}>Error: {error}</p>;
+  if (loading) return <div className="wrap page"><p className="muted">Loading readings. The free server can take up to 90 seconds to wake up.</p></div>;
+  if (error) return <div className="wrap page"><p className="bad">Can't load readings: {error}</p></div>;
 
-  const readings = (data || [])
-    .filter(r => String(r.sensor.id) === id)
-    .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+  const sensor = sensors.find((s) => String(s.id) === id);
+  if (!sensor) {
+    return <div className="wrap page"><p className="muted">Sensor not found. <Link to="/buildings">Back to buildings</Link></p></div>;
+  }
 
-  if (readings.length === 0) return <p style={{ padding: 20 }}>No readings yet for this sensor.</p>;
+  const type = sensor.sensorType;
+  const rs = readings
+    .filter((r) => r.sensor?.id === sensor.id)
+    .sort((a, b) => ts(a.timestamp) - ts(b.timestamp));
+  const ps = predictions.filter((p) => p.sensor?.id === sensor.id);
 
-  const latest = readings[readings.length - 1];
-  const chartData = readings.map(r => ({
-    time: new Date(r.timestamp).toLocaleTimeString(),
-    value: r.value,
-  }));
+  const latest = rs[rs.length - 1];
+  const forecast = latestForecasts(ps).get(sensor.id);
+
+  // Statistics over the last 3 hours, the same window the chart shows
+  const since = latest ? ts(latest.timestamp) - 3 * 60 * 60 * 1000 : 0;
+  const values = rs.filter((r) => ts(r.timestamp) >= since).map((r) => r.value);
+  const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 
   return (
-    <div style={{ padding: 20 }}>
-      <Link to={`/buildings/${latest.sensor.building.id}`}>← Back to Building</Link>
-      <h1>{latest.sensor.sensorId} — {latest.sensor.sensorType} <span style={{ fontSize: 12, color: '#4caf50' }}>● live</span></h1>
-      <p>Location: {latest.sensor.location}</p>
-      <h2>Current: {latest.value} {latest.sensor.sensorType === 'TEMPERATURE' ? '°C' : latest.sensor.sensorType === 'ENERGY' ? 'kW' : ''}</h2>
-      <p style={{ color: '#888' }}>Last updated: {new Date(latest.timestamp).toLocaleString()}</p>
-
-      <div style={{ width: '100%', height: 300, marginTop: 20 }}>
-        <ResponsiveContainer>
-          <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="time" />
-            <YAxis />
-            <Tooltip />
-            <Line type="monotone" dataKey="value" stroke="#8884d8" dot={false} />
-          </LineChart>
-        </ResponsiveContainer>
+    <div className="wrap page">
+      <Link to={`/buildings/${sensor.building?.id}`} className="back">Back to {sensor.building?.name}</Link>
+      <div className="page-head">
+        <div>
+          <h1>{META[type].label}</h1>
+          <p className="muted">{sensor.sensorId}, room {sensor.location}</p>
+        </div>
+        <span className="live"><i className="pulse" aria-hidden="true" />Updating every 20 seconds</span>
       </div>
+
+      <div className="stats">
+        <div><span>Now{latest ? ` (${clock(latest.timestamp)})` : ''}</span><b>{latest ? withUnit(type, latest.value) : '—'}</b></div>
+        <div><span>Next-hour forecast</span><b>{forecast ? withUnit(type, forecast.predictedValue) : '—'}</b></div>
+        <div><span>Average, last 3 hours</span><b>{avg === null ? '—' : withUnit(type, avg)}</b></div>
+        <div><span>Highest, last 3 hours</span><b>{values.length ? withUnit(type, Math.max(...values)) : '—'}</b></div>
+      </div>
+
+      <section className="panel">
+        <SeriesChart type={type} readings={rs} forecasts={ps} height={360} />
+      </section>
     </div>
   );
 }
