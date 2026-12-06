@@ -126,3 +126,7 @@ main { min-height: 70vh; }
 .stats span { display: block; font-size: 0.85rem; color: var(--muted); }
 .stats b { font-stretch: 125%; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+.chips { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.chips button { font: inherit; font-size: 0.9rem; padding: 5px 14px; border: 1px solid var(--ink); border-radius: 999px; background: transparent; cursor: pointer; color: var(--ink); }
+.chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
