@@ -1,34 +1,43 @@
 import { useParams, Link } from 'react-router-dom';
-import { usePolling } from '../hooks/usePolling';
-import { getSensors } from '../api/sensors';
+import { useCampus } from '../hooks/useCampus';
+import { META, withUnit, latestReadings, isCritical } from '../lib/campus';
 
 function BuildingDetail() {
   const { id } = useParams();
-  const { data, loading, error } = usePolling(getSensors, 8000, [id]);
+  const { sensors, readings, loading, error } = useCampus({ predictions: false });
 
-  if (loading) return <p style={{ padding: 20 }}>Loading sensors...</p>;
-  if (error) return <p style={{ padding: 20, color: 'red' }}>Error: {error}</p>;
+  if (loading) return <div className="wrap page"><p className="muted">Loading sensors.</p></div>;
+  if (error) return <div className="wrap page"><p className="bad">Can't load sensors: {error}</p></div>;
 
-  const sensors = (data || []).filter(s => String(s.building.id) === id);
+  const mine = sensors.filter((s) => String(s.building?.id) === id);
+  const latest = latestReadings(readings);
+  const name = mine[0]?.building?.name || 'Building';
 
   return (
-    <div style={{ padding: 20 }}>
-      <Link to="/">← Back to Buildings</Link>
-      <h1>Sensors ({sensors.length}) <span style={{ fontSize: 12, color: '#4caf50' }}>● live</span></h1>
-      {sensors.length === 0 && <p>No sensors found for this building.</p>}
-      <ul>
-        {sensors.map(s => (
-          <li key={s.id}>
-            <Link to={`/sensors/${s.id}`}>
-              <strong>{s.sensorId}</strong> — {s.sensorType} — {s.location}
-            </Link>
-            {' — '}
-            <span style={{ color: s.status === 'ACTIVE' ? 'lightgreen' : 'gray' }}>
-              {s.status}
-            </span>
-          </li>
-        ))}
-      </ul>
+    <div className="wrap page">
+      <Link to="/buildings" className="back">Back to buildings</Link>
+      <div className="page-head">
+        <h1>{name}</h1>
+        <p className="muted">{mine.length} sensors</p>
+      </div>
+      {mine.length === 0 && <p className="muted">This building has no sensors yet.</p>}
+      <div className="rows">
+        {mine.map((s) => {
+          const r = latest.get(s.id);
+          return (
+            <div className="row" key={s.id}>
+              <h3>{META[s.sensorType]?.label || s.sensorType}</h3>
+              <p className="muted">
+                {s.sensorId}, room {s.location}, {s.status.toLowerCase()}. Latest:{' '}
+                <b className={r && isCritical(s.sensorType, r.value) ? 'bad' : ''}>
+                  {r ? withUnit(s.sensorType, r.value) : 'no reading yet'}
+                </b>
+              </p>
+              <Link to={`/sensors/${s.id}`}>Open sensor</Link>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

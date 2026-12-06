@@ -1,46 +1,47 @@
-import { Link } from 'react-router-dom';
-import { usePolling } from '../hooks/usePolling';
-import { getAlerts } from '../api/alerts';
+import { useState } from 'react';
+import { useCampus } from '../hooks/useCampus';
+import { ts } from '../lib/campus';
 
-const severityColor = {
-  HIGH: '#ff4d4d',
-  MEDIUM: '#ffaa00',
-  LOW: '#ffe066',
-};
+const LEVELS = ['ALL', 'HIGH', 'MEDIUM', 'LOW'];
 
 function AlertsPanel() {
-  const { data, loading, error } = usePolling(getAlerts, 7000);
+  const { alerts, loading, error } = useCampus({ sensors: false, readings: false, predictions: false, alerts: true });
+  const [level, setLevel] = useState('ALL');
 
-  if (loading) return <p style={{ padding: 20 }}>Loading alerts...</p>;
-  if (error) return <p style={{ padding: 20, color: 'red' }}>Error: {error}</p>;
+  if (loading) return <div className="wrap page"><p className="muted">Loading alerts.</p></div>;
+  if (error) return <div className="wrap page"><p className="bad">Can't load alerts: {error}</p></div>;
 
-  const alerts = [...(data || [])].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  const sorted = [...alerts].sort((a, b) => ts(b.timestamp) - ts(a.timestamp));
+  const shown = sorted.filter((a) => level === 'ALL' || a.severity === level).slice(0, 100);
 
   return (
-    <div style={{ padding: 20 }}>
-      <Link to="/">← Back to Dashboard</Link>
-      <h1>Alerts ({alerts.length}) <span style={{ fontSize: 12, color: '#4caf50' }}>● live</span></h1>
-      {alerts.length === 0 && <p>No alerts right now — all sensors within normal thresholds.</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {alerts.map((a, i) => (
-          <li
-            key={i}
-            style={{
-              borderLeft: `4px solid ${severityColor[a.severity] || '#888'}`,
-              padding: '10px 14px',
-              marginBottom: 8,
-              background: '#1a1a1a',
-            }}
-          >
-            <strong style={{ color: severityColor[a.severity] || '#888' }}>{a.severity}</strong>
-            {' — '}
-            {a.message}
-            <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
-              {a.sensor?.sensorId} • {new Date(a.timestamp).toLocaleString()}
-            </div>
-          </li>
+    <div className="wrap page">
+      <div className="page-head">
+        <h1>Alerts</h1>
+        <p className="muted">{alerts.length} raised so far</p>
+      </div>
+
+      <div className="chips" role="group" aria-label="Filter by severity">
+        {LEVELS.map((l) => (
+          <button key={l} type="button" aria-pressed={l === level} onClick={() => setLevel(l)}>
+            {l === 'ALL' ? 'All' : l[0] + l.slice(1).toLowerCase()}
+          </button>
         ))}
-      </ul>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="muted">No alerts to show. Every sensor is within its limit.</p>
+      ) : (
+        <ul className="list">
+          {shown.map((a, i) => (
+            <li key={a.id ?? i}>
+              <span className={`sev ${a.severity}`}>{a.severity}</span>{a.message}
+              <div className="item-meta">{a.sensor?.sensorId}, {new Date(a.timestamp).toLocaleString()}</div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {alerts.length > 100 && <p className="item-meta">Showing the latest 100.</p>}
     </div>
   );
 }

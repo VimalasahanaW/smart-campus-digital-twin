@@ -1,5 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
-import Dashboard from './pages/Dashboard';
+import Layout from './Layout';
+import Home from './pages/Home';
+import Overview from './pages/Overview';
+import Buildings from './pages/Buildings';
 import BuildingDetail from './pages/BuildingDetail';
 import SensorDetail from './pages/SensorDetail';
 import AlertsPanel from './pages/AlertsPanel';
@@ -9,12 +12,16 @@ import DigitalTwin from './pages/DigitalTwin';
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
-      <Route path="/buildings/:id" element={<BuildingDetail />} />
-      <Route path="/sensors/:id" element={<SensorDetail />} />
-      <Route path="/alerts" element={<AlertsPanel />} />
-      <Route path="/predictions" element={<PredictionsPanel />} />
-      <Route path="/twin" element={<DigitalTwin />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/dashboard" element={<Overview />} />
+        <Route path="/buildings" element={<Buildings />} />
+        <Route path="/buildings/:id" element={<BuildingDetail />} />
+        <Route path="/sensors/:id" element={<SensorDetail />} />
+        <Route path="/twin" element={<DigitalTwin />} />
+        <Route path="/forecasts" element={<PredictionsPanel />} />
+        <Route path="/alerts" element={<AlertsPanel />} />
+      </Route>
     </Routes>
   );
 }
