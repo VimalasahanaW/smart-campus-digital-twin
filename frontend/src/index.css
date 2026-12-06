@@ -140,3 +140,10 @@ th { border-bottom: 1px solid var(--ink); font-weight: 600; font-size: 0.9rem; }
 .spec dt { font-weight: 600; }
 .spec dd { color: var(--muted); }
 @media (max-width: 640px) { .spec { grid-template-columns: 1fr; } .spec dt { border-bottom: 0; padding-bottom: 0; } }
+
+@media (max-width: 640px) {
+  .wrap { padding-inline: 16px; }
+  .titleblock { grid-template-columns: 1fr; }
+  .titleblock > div { border-left: 0; border-top: 1px solid var(--line); }
+  .titleblock > div:first-child { border-top: 0; }
+}
