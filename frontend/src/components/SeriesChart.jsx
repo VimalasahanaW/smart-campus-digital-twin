@@ -9,18 +9,18 @@ const RED = '#B3321F';
 function SeriesChart({ type, readings, forecasts, height = 320 }) {
   const meta = META[type];
 
-  // Measured values: newest 120, oldest first
+    // Measured values: last 3 hours, oldest first
   const all = [...readings].sort((a, b) => ts(a.timestamp) - ts(b.timestamp));
-const newest = all.length ? ts(all[all.length - 1].timestamp) : 0;
-const recent = all.filter((r) => ts(r.timestamp) >= newest - 3 * 60 * 60 * 1000);
-const points = recent.map((r) => ({ t: ts(r.timestamp), actual: r.value }));
+  const newest = all.length ? ts(all[all.length - 1].timestamp) : 0;
+  const recent = all.filter((r) => ts(r.timestamp) >= newest - 3 * 60 * 60 * 1000);
+  const points = recent.map((r) => ({ t: ts(r.timestamp), actual: r.value }));
   const first = points.length ? points[0].t : 0;
 
-  // Forecast values that fall inside (or after) the same time window
+  // Forecasts only inside the same window, up to one hour after the newest reading
+  const last = newest + 75 * 60 * 1000;
   const fpoints = forecasts
-    .filter((p) => ts(p.forDate) >= first)
+    .filter((p) => ts(p.forDate) >= first && ts(p.forDate) <= last)
     .sort((a, b) => ts(a.forDate) - ts(b.forDate))
-    .slice(-24)
     .map((p) => ({ t: ts(p.forDate), forecast: p.predictedValue }));
 
   const data = [...points, ...fpoints].sort((a, b) => a.t - b.t);
@@ -49,7 +49,7 @@ const points = recent.map((r) => ({ t: ts(r.timestamp), actual: r.value }));
               stroke={INK}
               tick={{ fontSize: 12 }}
             />
-            <YAxis domain={['auto', 'auto']} stroke={INK} tick={{ fontSize: 12 }} width={44} />
+            <YAxis domain={[(min) => Math.floor(min - 1), (max) => Math.ceil(max + 1)]} stroke={INK} tick={{ fontSize: 12 }} width={44} />
             <Tooltip
               labelFormatter={(t) => clock(t, true)}
               formatter={(v, name) => [`${fmt(type, v)} ${meta.unit}`, name === 'actual' ? 'Measured' : 'Forecast']}
